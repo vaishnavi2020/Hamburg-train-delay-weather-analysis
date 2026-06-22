@@ -1,0 +1,1462 @@
+{
+  "datasets": [
+    {
+      "name": "0a06120c",
+      "displayName": "delay_by_hour",
+      "queryLines": [
+        "SELECT\r\n",
+        "EventHour,\r\n",
+        "AVG(DelayMinutes) AvgDelay\r\n",
+        "FROM hamburg_railway_weather.silver.hamburg_timetable\r\n",
+        "GROUP BY EventHour\r\n",
+        "ORDER BY EventHour"
+      ]
+    },
+    {
+      "name": "158d0b8d",
+      "displayName": "Delay by Train Category",
+      "queryLines": [
+        "SELECT\n",
+        "  TrainCategory,\n",
+        "  AVG(DelayMinutes) AS AvgDelay\n",
+        "FROM\n",
+        "  hamburg_railway_weather.silver.hamburg_timetable\n",
+        "GROUP BY\n",
+        "  TrainCategory\n",
+        "ORDER BY\n",
+        "  AvgDelay DESC\n",
+        "LIMIT 5"
+      ]
+    },
+    {
+      "name": "8c8d697b",
+      "displayName": "Temperature_vs_delay",
+      "queryLines": [
+        "SELECT\r\n",
+        "ROUND(TemperatureC) TempBand,\r\n",
+        "AVG(DelayMinutes) AvgDelay\r\n",
+        "FROM hamburg_railway_weather.silver.timetable_weather_joined\r\n",
+        "GROUP BY ROUND(TemperatureC)\r\n",
+        "ORDER BY TempBand"
+      ]
+    },
+    {
+      "name": "bce94b16",
+      "displayName": "Rainfall vs Delay",
+      "queryLines": [
+        "SELECT\r\n",
+        "ROUND(PrecipitationMm,1) Rainfall,\r\n",
+        "AVG(DelayMinutes) AvgDelay\r\n",
+        "FROM hamburg_railway_weather.silver.timetable_weather_joined\r\n",
+        "GROUP BY ROUND(PrecipitationMm,1)\r\n",
+        "ORDER BY Rainfall"
+      ]
+    },
+    {
+      "name": "904e2ce7",
+      "displayName": "Business Impact Comparison",
+      "queryLines": [
+        "SELECT\r\n",
+        "WeatherCondition,\r\n",
+        "COUNT(*) AS Events,\r\n",
+        "ROUND(AVG(DelayMinutes),2) AS AvgDelay,\r\n",
+        "ROUND(\r\n",
+        "100.0 *\r\n",
+        "SUM(CASE WHEN IsDelayed THEN 1 ELSE 0 END)\r\n",
+        "/ COUNT(*),\r\n",
+        "2\r\n",
+        ") AS DelayRatePct\r\n",
+        "FROM hamburg_railway_weather.silver.timetable_weather_joined\r\n",
+        "GROUP BY WeatherCondition\r\n",
+        "ORDER BY AvgDelay DESC"
+      ]
+    },
+    {
+      "name": "19930b01",
+      "displayName": "Before/After Historical Load",
+      "queryLines": [
+        "SELECT\n",
+        "  'Before Historical Load' AS Stage,\n",
+        "  211 AS Records\n",
+        "UNION ALL\n",
+        "SELECT\n",
+        "  'After Historical Load',\n",
+        "  1032132"
+      ]
+    },
+    {
+      "name": "08052f51",
+      "displayName": "KPI-2_Total train events",
+      "queryLines": [
+        "SELECT COUNT(*) TotalTrainEvents\r\n",
+        "FROM hamburg_railway_weather.silver.hamburg_timetable"
+      ]
+    },
+    {
+      "name": "ea28fc87",
+      "displayName": "KPI-3_avg delays",
+      "queryLines": [
+        "SELECT ROUND(AVG(DelayMinutes),2) AvgDelay\r\n",
+        "FROM hamburg_railway_weather.silver.hamburg_timetable"
+      ]
+    },
+    {
+      "name": "weather_kpis",
+      "displayName": "Weather KPIs",
+      "queryLines": [
+        "SELECT\n",
+        "  ROUND(AVG(TemperatureC), 1) AS AvgTemperature,\n",
+        "  ROUND(AVG(PrecipitationMm), 2) AS AvgRainfall,\n",
+        "  ROUND(\n",
+        "    AVG(\n",
+        "      CASE\n",
+        "        WHEN WeatherCondition = 'Rainy' THEN DelayMinutes\n",
+        "      END\n",
+        "    ),\n",
+        "    2\n",
+        "  ) AS AvgDelayRainy,\n",
+        "  ROUND(\n",
+        "    AVG(\n",
+        "      CASE\n",
+        "        WHEN WeatherCondition = 'Dry' THEN DelayMinutes\n",
+        "      END\n",
+        "    ),\n",
+        "    2\n",
+        "  ) AS AvgDelayDry\n",
+        "FROM\n",
+        "  hamburg_railway_weather.silver.timetable_weather_joined"
+      ]
+    },
+    {
+      "name": "delay_vs_ontime",
+      "displayName": "Delays vs On-Time Events",
+      "queryLines": [
+        "SELECT\n",
+        "  CASE\n",
+        "    WHEN IsDelayed THEN 'Delayed'\n",
+        "    ELSE 'On Time'\n",
+        "  END AS EventStatus,\n",
+        "  COUNT(*) AS EventCount,\n",
+        "  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS Percentage\n",
+        "FROM\n",
+        "  hamburg_railway_weather.silver.hamburg_timetable\n",
+        "GROUP BY\n",
+        "  CASE\n",
+        "    WHEN IsDelayed THEN 'Delayed'\n",
+        "    ELSE 'On Time'\n",
+        "  END"
+      ]
+    },
+    {
+      "name": "monthly_delay_trend",
+      "displayName": "Monthly Delay Trend",
+      "queryLines": [
+        "SELECT\n",
+        "  DATE_FORMAT(EventDate, 'MMM yy') AS MonthLabel,\n",
+        "  DATE_TRUNC('MONTH', EventDate) AS MonthDate,\n",
+        "  AVG(DelayMinutes) AS AvgDelay\n",
+        "FROM\n",
+        "  hamburg_railway_weather.silver.hamburg_timetable\n",
+        "GROUP BY\n",
+        "  DATE_TRUNC('MONTH', EventDate),\n",
+        "  DATE_FORMAT(EventDate, 'MMM yy')\n",
+        "ORDER BY\n",
+        "  MonthDate"
+      ]
+    },
+    {
+      "name": "cancellation_rate",
+      "displayName": "Cancellation Rate",
+      "queryLines": [
+        "SELECT\n",
+        "  ROUND(\n",
+        "    100.0\n",
+        "      * SUM(\n",
+        "        CASE\n",
+        "          WHEN IsCanceled = true THEN 1\n",
+        "          ELSE 0\n",
+        "        END\n",
+        "      )\n",
+        "      / COUNT(*),\n",
+        "    2\n",
+        "  ) AS CancellationRatePct\n",
+        "FROM\n",
+        "  hamburg_railway_weather.silver.hamburg_timetable"
+      ]
+    },
+    {
+      "name": "ontime_rate",
+      "displayName": "On-Time Rate",
+      "queryLines": [
+        "SELECT\n",
+        "ROUND(\n",
+        "100.0 *\n",
+        "SUM(CASE WHEN DelayMinutes <= 5 THEN 1 ELSE 0 END)\n",
+        "/ COUNT(*),\n",
+        "2\n",
+        ") AS OnTimeRate_5Min\n",
+        "FROM hamburg_railway_weather.silver.hamburg_timetable;"
+      ]
+    },
+    {
+      "name": "delay_increase_pct",
+      "displayName": "Delay Increase (%) by Weather",
+      "queryLines": [
+        "WITH weather_delays AS (\n",
+        "  SELECT\n",
+        "    WeatherCondition,\n",
+        "    ROUND(AVG(DelayMinutes), 2) AS AvgDelay\n",
+        "  FROM\n",
+        "    hamburg_railway_weather.silver.timetable_weather_joined\n",
+        "  GROUP BY\n",
+        "    WeatherCondition\n",
+        "),\n",
+        "dry_baseline AS (\n",
+        "  SELECT\n",
+        "    AvgDelay AS DryAvgDelay\n",
+        "  FROM\n",
+        "    weather_delays\n",
+        "  WHERE\n",
+        "    WeatherCondition = 'Dry'\n",
+        ")\n",
+        "SELECT\n",
+        "  w.WeatherCondition,\n",
+        "  w.AvgDelay,\n",
+        "  ROUND(((w.AvgDelay - d.DryAvgDelay) / d.DryAvgDelay) * 100, 1) AS DelayIncreasePct\n",
+        "FROM\n",
+        "  weather_delays w CROSS JOIN dry_baseline d\n",
+        "ORDER BY\n",
+        "  w.AvgDelay"
+      ]
+    },
+    {
+      "name": "665067c6",
+      "displayName": "RAINFALL LEVEL",
+      "queryLines": [
+        "SELECT\r\n",
+        "    CASE\r\n",
+        "        WHEN PrecipitationMm = 0 THEN 'No Rain'\r\n",
+        "        WHEN PrecipitationMm <= 1 THEN '0-1 mm'\r\n",
+        "        WHEN PrecipitationMm <= 5 THEN '1-5 mm'\r\n",
+        "        WHEN PrecipitationMm <= 10 THEN '5-10 mm'\r\n",
+        "        ELSE '>10 mm'\r\n",
+        "    END AS RainfallRange,\r\n",
+        "    ROUND(AVG(DelayMinutes),2) AS AvgDelay\r\n",
+        "FROM hamburg_railway_weather.silver.timetable_weather_joined\r\n",
+        "GROUP BY\r\n",
+        "    CASE\r\n",
+        "        WHEN PrecipitationMm = 0 THEN 'No Rain'\r\n",
+        "        WHEN PrecipitationMm <= 1 THEN '0-1 mm'\r\n",
+        "        WHEN PrecipitationMm <= 5 THEN '1-5 mm'\r\n",
+        "        WHEN PrecipitationMm <= 10 THEN '5-10 mm'\r\n",
+        "        ELSE '>10 mm'\r\n",
+        "    END;"
+      ]
+    },
+    {
+      "name": "616d277a",
+      "displayName": "Temperature Delay Trend (Binned)",
+      "queryLines": [
+        "SELECT\r\n",
+        "    CASE\r\n",
+        "        WHEN TemperatureC < 0 THEN '< 0°C'\r\n",
+        "        WHEN TemperatureC BETWEEN 0 AND 10 THEN '0-10°C'\r\n",
+        "        WHEN TemperatureC BETWEEN 11 AND 20 THEN '11-20°C'\r\n",
+        "        WHEN TemperatureC BETWEEN 21 AND 30 THEN '21-30°C'\r\n",
+        "        ELSE '> 30°C'\r\n",
+        "    END AS TemperatureRange,\r\n",
+        "\r\n",
+        "    CASE\r\n",
+        "        WHEN TemperatureC < 0 THEN 1\r\n",
+        "        WHEN TemperatureC BETWEEN 0 AND 10 THEN 2\r\n",
+        "        WHEN TemperatureC BETWEEN 11 AND 20 THEN 3\r\n",
+        "        WHEN TemperatureC BETWEEN 21 AND 30 THEN 4\r\n",
+        "        ELSE 5\r\n",
+        "    END AS SortOrder,\r\n",
+        "\r\n",
+        "    ROUND(AVG(DelayMinutes),2) AS AvgDelay\r\n",
+        "\r\n",
+        "FROM hamburg_railway_weather.silver.timetable_weather_joined\r\n",
+        "\r\n",
+        "GROUP BY\r\n",
+        "    CASE\r\n",
+        "        WHEN TemperatureC < 0 THEN '< 0°C'\r\n",
+        "        WHEN TemperatureC BETWEEN 0 AND 10 THEN '0-10°C'\r\n",
+        "        WHEN TemperatureC BETWEEN 11 AND 20 THEN '11-20°C'\r\n",
+        "        WHEN TemperatureC BETWEEN 21 AND 30 THEN '21-30°C'\r\n",
+        "        ELSE '> 30°C'\r\n",
+        "    END,\r\n",
+        "\r\n",
+        "    CASE\r\n",
+        "        WHEN TemperatureC < 0 THEN 1\r\n",
+        "        WHEN TemperatureC BETWEEN 0 AND 10 THEN 2\r\n",
+        "        WHEN TemperatureC BETWEEN 11 AND 20 THEN 3\r\n",
+        "        WHEN TemperatureC BETWEEN 21 AND 30 THEN 4\r\n",
+        "        ELSE 5\r\n",
+        "    END\r\n",
+        "\r\n",
+        "ORDER BY SortOrder;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "ba664088",
+      "displayName": "Train Delay Performance",
+      "layout": [
+        {
+          "widget": {
+            "name": "header1",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<span style=\"font-size: 36px;font-family: Arial;line-height: 1.5;\">**Hamburg Train Delay & Weather Analysis**</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total_events",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "08052f51",
+                  "fields": [
+                    {
+                      "name": "TotalTrainEvents",
+                      "expression": "`TotalTrainEvents`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "TOTAL TRAIN EVENTS",
+                "description": "Total Records",
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "TotalTrainEvents",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "bold": true,
+                    "fontSize": 36
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_delay",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ea28fc87",
+                  "fields": [
+                    {
+                      "name": "sum(AvgDelay)",
+                      "expression": "SUM(`AvgDelay`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "AVERAGE DELAY",
+                "description": "Average Delay (Minutes)",
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(AvgDelay)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }} Min",
+                  "style": {
+                    "bold": true,
+                    "fontSize": 36
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "on_ip_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ontime_rate",
+                  "fields": [
+                    {
+                      "name": "OnTimeRate_5Min",
+                      "expression": "`OnTimeRate_5Min`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "ON-TIME RATE",
+                "description": "On-Time Rate",
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "OnTimeRate_5Min",
+                  "formatTemplate": "{{ @formatted }}%",
+                  "style": {
+                    "fontSize": 36,
+                    "bold": true
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "cancelled_trains",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cancellation_rate",
+                  "fields": [
+                    {
+                      "name": "sum(CancellationRatePct)",
+                      "expression": "SUM(`CancellationRatePct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "CANCELLATION RATE",
+                "description": "Cancelled Trains (%)",
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(CancellationRatePct)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "style": {
+                    "bold": true,
+                    "fontSize": 36
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "before_after_load",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "19930b01",
+                  "fields": [
+                    {
+                      "name": "Stage",
+                      "expression": "`Stage`"
+                    },
+                    {
+                      "name": "Records",
+                      "expression": "`Records`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "BEFORE / AFTER HISTORICAL LOAD",
+                "description": "Train Records Comparison",
+                "showTitle": true,
+                "showDescription": true
+              },
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "Stage",
+                    "useForSearch": false
+                  },
+                  {
+                    "fieldName": "Records",
+                    "useForSearch": false
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "delay_by_hour",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0a06120c",
+                  "fields": [
+                    {
+                      "name": "EventHour",
+                      "expression": "`EventHour`"
+                    },
+                    {
+                      "name": "AvgDelay",
+                      "expression": "`AvgDelay`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "DELAY BY HOUR OF DAY",
+                "description": "Average Delay (Minutes)",
+                "showTitle": true,
+                "showDescription": true
+              },
+              "mark": {
+                "colors": [
+                  "#A0413E"
+                ],
+                "linePatterns": [
+                  "dashed"
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "EventHour",
+                  "axis": {
+                    "title": "Hour of Day"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "AvgDelay",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "delay_by_category",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "158d0b8d",
+                  "fields": [
+                    {
+                      "name": "AvgDelay",
+                      "expression": "`AvgDelay`"
+                    },
+                    {
+                      "name": "TrainCategory",
+                      "expression": "`TrainCategory`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "DELAY BY TRAIN CATEGORY",
+                "description": "Average Delay (Minutes)",
+                "showTitle": true,
+                "showDescription": true
+              },
+              "mark": {
+                "colors": [
+                  "#A0413E",
+                  "#F0AD4E",
+                  "#F4D03F",
+                  "#5CB85C",
+                  "#9B59B6"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "AvgDelay",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "TrainCategory",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly_delay_trend",
+                  "fields": [
+                    {
+                      "name": "MonthLabel",
+                      "expression": "`MonthLabel`"
+                    },
+                    {
+                      "name": "AvgDelay",
+                      "expression": "`AvgDelay`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "MONTHLY DELAY TREND",
+                "description": "Average Delay (Minutes)",
+                "showTitle": true,
+                "showDescription": true
+              },
+              "mark": {
+                "colors": [
+                  "#A0413E"
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "MonthLabel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "AvgDelay",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "footer1",
+            "multilineTextboxSpec": {
+              "lines": [
+                "💾 **DATA SOURCE**\n",
+                "Hamburg Train Timetable Data\n",
+                "(hamburg_railway_weather.silver.hamburg_timetable) | 📅 **DATE RANGE**\n",
+                "Dec 2021 – May 2025 | 📍 **LOCATION**\n",
+                "Hamburg"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "load_increase_note",
+            "multilineTextboxSpec": {
+              "lines": [
+                "📈 Data increased by **488,329%** after adding historical timetable data."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "weather_impact",
+      "displayName": "Weather Impact on Delays",
+      "layout": [
+        {
+          "widget": {
+            "name": "header2",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# <span style=\"font-size: 24px;\">☁️ WEATHER IMPACT ON TRAIN DELAYS</span>\n",
+                "\n",
+                "## <span style=\"font-size: 18px;\">Hamburg Railway Analysis - Dec 2021 – May 2025</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_temp",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "weather_kpis",
+                  "fields": [
+                    {
+                      "name": "sum(AvgTemperature)",
+                      "expression": "SUM(`AvgTemperature`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "🌡️ AVERAGE TEMPERATURE",
+                "description": "Average during period",
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "left"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(AvgTemperature)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }}°C",
+                  "style": {
+                    "fontSize": 36,
+                    "bold": true
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_rainfall",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "weather_kpis",
+                  "fields": [
+                    {
+                      "name": "sum(AvgRainfall)",
+                      "expression": "SUM(`AvgRainfall`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "💧 AVERAGE RAINFALL",
+                "description": "Average during period",
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "left"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(AvgRainfall)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }} mm",
+                  "style": {
+                    "bold": true,
+                    "fontSize": 36
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_delay_rainy",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "weather_kpis",
+                  "fields": [
+                    {
+                      "name": "sum(AvgDelayRainy)",
+                      "expression": "SUM(`AvgDelayRainy`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "☔ AVG DELAY (RAINY)",
+                "description": "Average delay on rainy days",
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "left"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(AvgDelayRainy)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }} min",
+                  "style": {
+                    "fontSize": 36,
+                    "bold": true
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_delay_dry",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "weather_kpis",
+                  "fields": [
+                    {
+                      "name": "sum(AvgDelayDry)",
+                      "expression": "SUM(`AvgDelayDry`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "☀️ AVG DELAY (DRY)",
+                "description": "Average delay on dry days",
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "left"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(AvgDelayDry)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }} min",
+                  "style": {
+                    "fontSize": 36,
+                    "bold": true
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "delay_by_weather",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "904e2ce7",
+                  "fields": [
+                    {
+                      "name": "WeatherCondition",
+                      "expression": "`WeatherCondition`"
+                    },
+                    {
+                      "name": "AvgDelay",
+                      "expression": "`AvgDelay`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "title": "AVERAGE DELAY BY WEATHER CONDITION",
+                "description": "Average Delay (Minutes)",
+                "showTitle": true,
+                "showDescription": false
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#5CB85C"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "WeatherCondition",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "AvgDelay",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "delay_rate_by_weather",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "delay_increase_pct",
+                  "fields": [
+                    {
+                      "name": "DelayIncreasePct",
+                      "expression": "`DelayIncreasePct`"
+                    },
+                    {
+                      "name": "WeatherCondition",
+                      "expression": "`WeatherCondition`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "WEATHER IMPACT ON DELAYS",
+                "description": "Delay Increase Compared to Dry Conditions",
+                "showTitle": true,
+                "showDescription": true
+              },
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 9
+                  },
+                  "#F0AD4E",
+                  "#D9534F",
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 4
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 5
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 6
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 7
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 8
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 9
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 10
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "DelayIncreasePct",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "WeatherCondition",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "rainfall_vs_delay",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "665067c6",
+                  "fields": [
+                    {
+                      "name": "RainfallRange",
+                      "expression": "`RainfallRange`"
+                    },
+                    {
+                      "name": "AvgDelay",
+                      "expression": "`AvgDelay`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "title": "AVERAGE DELAY BY RAINFALL LEVEL",
+                "description": "Average Delay (Minutes)",
+                "showTitle": true,
+                "showDescription": true
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#5BC0DE"
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "RainfallRange",
+                  "axis": {
+                    "title": "Rainfall Level (mm)"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "AvgDelay",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "footer2",
+            "multilineTextboxSpec": {
+              "lines": [
+                "💾 **DATA SOURCE**\n",
+                "Hamburg Weather API\n",
+                "(hamburg_railway_weather.silver.hamburg_weather) | 📅 **DATE RANGE**\n",
+                "Dec 2021 – May 2025 | 📍 **LOCATION**\n",
+                "Hamburg, Germany"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "temperature-vs-average-delay",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "616d277a",
+                  "fields": [
+                    {
+                      "name": "TemperatureRange",
+                      "expression": "`TemperatureRange`"
+                    },
+                    {
+                      "name": "AvgDelay",
+                      "expression": "`AvgDelay`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "AVERAGE DELAY BY TEMPERATURE RANGE",
+                "description": "Average Delay (Minutes)",
+                "showTitle": true,
+                "showDescription": true
+              },
+              "mark": {
+                "colors": [
+                  "#8B7AB8"
+                ]
+              },
+              "widgetType": "area",
+              "encodings": {
+                "x": {
+                  "fieldName": "TemperatureRange",
+                  "axis": {
+                    "title": "Temperature Range (°C)"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "AvgDelay",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F7F7F7",
+        "dark": "#1A1A1A"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#2D2D2D"
+      },
+      "widgetBorderColor": {
+        "light": "#E5E5E5",
+        "dark": "#404040"
+      },
+      "fontColor": {
+        "light": "#1F1F1F",
+        "dark": "#E0E0E0"
+      },
+      "selectionColor": {
+        "light": "#A0413E",
+        "dark": "#C62828"
+      },
+      "visualizationColors": [
+        "#A0413E",
+        "#5CB85C",
+        "#F0AD4E",
+        "#5BC0DE",
+        "#9B59B6",
+        "#C62828",
+        "#FF9800",
+        "#4CAF50",
+        "#7E57C2",
+        "#8B1A1A"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "fontFamily": "Inter",
+      "widgetPadding": 16,
+      "widgetMargin": 12,
+      "widgetCornerRadius": 8,
+      "widgetShadow": 15,
+      "gridLineColor": {
+        "light": "#EFEFEF",
+        "dark": "#3A3A3A"
+      }
+    },
+    "applyModeEnabled": false
+  }
+}
